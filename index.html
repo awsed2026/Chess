@@ -920,13 +920,13 @@
     // =========================================================================
     // Optional: Paste your Firebase config directly here before uploading to GitHub!
     const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDx0pITsU3OnwcqAlq9WBJVcKNmk1TmNQY",
-      authDomain: "my-chess-game-d509d.firebaseapp.com",
-      databaseURL: "https://my-chess-game-d509d-default-rtdb.firebaseio.com",
-      projectId: "my-chess-game-d509d",
-      storageBucket: "my-chess-game-d509d.firebasestorage.app",
-      messagingSenderId: "239459818994",
-      appId: "1:239459818994:web:33e77a3a6cbb1c2da99f6b"
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
     };
 
     let fbDb = null;
@@ -1033,6 +1033,7 @@
           result: data.result || null,
           drawOffer: data.drawOffer || null
         };
+        updateRoomMetaUI(roomState);
         if (nextMoves.length !== gameState.moves.length || nextMoves.length > prevMovesLen) {
           syncBoardFromRoom(roomState);
           const last = gameState.moves[gameState.moves.length - 1];
@@ -1079,10 +1080,17 @@
         createdAt: Date.now()
       };
 
-      await fbDb.ref(`rooms/${code}`).set(initialRoom);
-      flipped = myRole === 'b';
-      subscribeToFirebaseRoom(code);
-      showToast(`Live Room ${code} created! Copy & share the invite link.`);
+      try {
+        await fbDb.ref(`rooms/${code}`).set(initialRoom);
+        roomState = initialRoom;
+        flipped = myRole === 'b';
+        updateRoomMetaUI(roomState);
+        subscribeToFirebaseRoom(code);
+        renderAll();
+        showToast(`Live Room ${code} created! Copy & share the invite link.`);
+      } catch (err) {
+        showToast('Firebase error: ' + (err.message || 'Check Realtime Database rules.'));
+      }
     }
 
     async function joinFirebaseRoom(code) {
@@ -1129,8 +1137,17 @@
       selectedSq = null;
       legalTargets = [];
 
-      const baseOrigin = (location.origin && location.origin !== 'null') ? location.origin : 'https://your-chess-server.example';
-      const inviteUrl = `${baseOrigin}/?room=${rState.code}`;
+      updateRoomMetaUI(rState);
+    }
+
+    function updateRoomMetaUI(rState) {
+      let inviteUrl = `https://your-chess-server.example/?room=${rState.code}`;
+      if (location.protocol.startsWith('http') && location.origin !== 'null') {
+        const url = new URL(location.href);
+        url.search = `?room=${rState.code}`;
+        url.hash = '';
+        inviteUrl = url.toString();
+      }
       $('inviteUrlInput').value = inviteUrl;
       $('roomCodeLabel').textContent = rState.code;
       $('myRoleLabel').textContent = myRole === 'w' ? 'White' : myRole === 'b' ? 'Black' : 'Spectator';

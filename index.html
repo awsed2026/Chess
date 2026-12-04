@@ -156,8 +156,8 @@
             <div id="topCaptured" class="text-xs text-slate-400 min-h-[16px] flex items-center gap-1 flex-wrap"></div>
           </div>
         </div>
-        <div id="topClock" class="font-mono text-base sm:text-lg font-bold px-3 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">
-          --:--
+        <div id="topTurnPill" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+          Waiting
         </div>
       </div>
 
@@ -176,8 +176,8 @@
             <div id="bottomCaptured" class="text-xs text-slate-400 min-h-[16px] flex items-center gap-1 flex-wrap"></div>
           </div>
         </div>
-        <div id="bottomClock" class="font-mono text-base sm:text-lg font-bold px-3 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">
-          --:--
+        <div id="bottomTurnPill" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+          Turn
         </div>
       </div>
 
@@ -210,7 +210,7 @@
             <input id="playerNameInput" type="text" maxlength="24" placeholder="e.g. Alex" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-2 gap-2.5 items-end">
             <div>
               <label class="block text-xs font-medium text-slate-400 mb-1">Play As</label>
               <select id="colorPrefSelect" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -219,14 +219,8 @@
                 <option value="random">Random</option>
               </select>
             </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-400 mb-1">Time Control</label>
-              <select id="timeControlSelect" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="600000:0">Rapid 10+0</option>
-                <option value="180000:2000">Blitz 3+2</option>
-                <option value="60000:0">Bullet 1+0</option>
-                <option value="0:0">Untimed</option>
-              </select>
+            <div class="bg-slate-800/60 border border-slate-700/70 rounded-lg px-3 py-2 text-xs text-slate-300 text-center">
+              Untimed Match &bull; No Limit
             </div>
           </div>
 
@@ -340,6 +334,17 @@
         </div>
       </div>
 
+      <!-- Spectators Card -->
+      <div id="spectatorsCard" class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Spectators</h3>
+          <span id="spectatorCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">0 watching</span>
+        </div>
+        <div id="spectatorsList" class="flex flex-wrap gap-1.5 text-xs text-slate-400">
+          <span>No spectators yet</span>
+        </div>
+      </div>
+
       <!-- Room Chat -->
       <div id="chatCard" class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-2">
         <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Room Chat</h3>
@@ -371,6 +376,21 @@
       <div class="flex gap-2.5 justify-center">
         <button id="modalRematchBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">Play Again</button>
         <button id="modalCloseBtn" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Review Board</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spectator Name Modal -->
+  <div id="spectatorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-sm w-full shadow-2xl flex flex-col gap-3">
+      <h3 class="text-base font-bold text-white">Match Full — Join as Spectator</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Two players are already in this match. Enter your name to watch the live board and chat as a spectator.
+      </p>
+      <input id="spectatorNameInput" type="text" maxlength="24" placeholder="Enter your name..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="spectatorCancelBtn" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">Cancel</button>
+        <button id="spectatorJoinBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition btn-glow">Watch Match</button>
       </div>
     </div>
   </div>
@@ -920,22 +940,23 @@
     // =========================================================================
     // Optional: Paste your Firebase config directly here before uploading to GitHub!
     const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDx0pITsU3OnwcqAlq9WBJVcKNmk1TmNQY",
-      authDomain: "my-chess-game-d509d.firebaseapp.com",
-      databaseURL: "https://my-chess-game-d509d-default-rtdb.firebaseio.com",
-      projectId: "my-chess-game-d509d",
-      storageBucket: "my-chess-game-d509d.firebasestorage.app",
-      messagingSenderId: "239459818994",
-      appId: "1:239459818994:web:33e77a3a6cbb1c2da99f6b"
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
     };
 
     let fbDb = null;
     let fbRoomRef = null;
     let fbChatRef = null;
+    let fbSpectatorRef = null;
+    let pendingSpectatorCode = null;
     let roomState = null;
     let myRole = null; // 'w' | 'b' | 'spectator'
-    let clockInterval = null;
-    let localClocks = { w: 0, b: 0 };
+    const mySpectatorId = 'sp_' + Math.random().toString(36).slice(2, 10);
 
     const $ = id => document.getElementById(id);
 
@@ -1021,14 +1042,15 @@
         if (!data) return;
         const prevMovesLen = roomState ? (roomState.moves ? roomState.moves.length : 0) : 0;
         const nextMoves = Array.isArray(data.moves) ? data.moves : Object.values(data.moves || {});
+        const specObj = data.spectators || {};
+        const spectators = Object.entries(specObj).map(([id, val]) => ({ id, name: (val && val.name) ? val.name : 'Spectator' }));
         roomState = {
           code,
           names: data.names || { w: 'White', b: 'Black' },
           connected: data.connected || { w: true, b: true },
-          timeControl: data.timeControl || { baseMs: 0, incMs: 0 },
           moves: nextMoves,
           turn: data.turn || 'w',
-          clocks: data.clocks || { w: 0, b: 0 },
+          spectators,
           status: data.status || 'waiting',
           result: data.result || null,
           drawOffer: data.drawOffer || null
@@ -1040,11 +1062,8 @@
           if (last && nextMoves.length > prevMovesLen) {
             playMoveSound(last.isCapture, last.inCheck, Boolean(gameState.gameOver));
           }
-        } else {
-          localClocks = { ...roomState.clocks };
-          if (roomState.result && !gameState.gameOver) {
-            gameState.gameOver = roomState.result;
-          }
+        } else if (roomState.result && !gameState.gameOver) {
+          gameState.gameOver = roomState.result;
         }
         if (gameState.gameOver && $('gameOverModal').classList.contains('hidden')) {
           showGameOverModal(gameState.gameOver);
@@ -1060,7 +1079,6 @@
     }
 
     async function createFirebaseRoom() {
-      const [baseMs, incMs] = $('timeControlSelect').value.split(':').map(Number);
       const pref = $('colorPrefSelect').value;
       myRole = pref === 'b' ? 'b' : pref === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : 'w';
       const code = genCode();
@@ -1070,10 +1088,9 @@
         code,
         names: { w: myRole === 'w' ? name : 'Waiting...', b: myRole === 'b' ? name : 'Waiting...' },
         connected: { w: myRole === 'w', b: myRole === 'b' },
-        timeControl: { baseMs, incMs },
         moves: [],
         turn: 'w',
-        clocks: { w: baseMs, b: baseMs, lastTick: null },
+        spectators: {},
         status: 'waiting',
         result: null,
         drawOffer: null,
@@ -1094,36 +1111,54 @@
     }
 
     async function joinFirebaseRoom(code) {
-      const snap = await fbDb.ref(`rooms/${code}`).once('value');
-      const data = snap.val();
-      if (!data) {
-        showToast(`Room "${code}" not found.`);
-        return;
+      try {
+        const snap = await fbDb.ref(`rooms/${code}`).once('value');
+        const data = snap.val();
+        if (!data) {
+          showToast(`Room "${code}" not found.`);
+          return;
+        }
+        const name = ($('playerNameInput').value || 'Player 2').slice(0, 24).trim() || 'Player 2';
+        const conn = data.connected || { w: false, b: false };
+        if (!conn.w) {
+          myRole = 'w';
+          await fbDb.ref(`rooms/${code}`).update({
+            'connected/w': true,
+            'names/w': name,
+            status: conn.b ? 'playing' : 'waiting'
+          });
+          flipped = false;
+          subscribeToFirebaseRoom(code);
+        } else if (!conn.b) {
+          myRole = 'b';
+          await fbDb.ref(`rooms/${code}`).update({
+            'connected/b': true,
+            'names/b': name,
+            status: 'playing'
+          });
+          flipped = true;
+          subscribeToFirebaseRoom(code);
+        } else {
+          // Both player seats are occupied -> ask for Spectator name
+          pendingSpectatorCode = code;
+          $('spectatorNameInput').value = $('playerNameInput').value || '';
+          $('spectatorModal').classList.remove('hidden');
+          $('spectatorModal').classList.add('flex');
+          $('spectatorNameInput').focus();
+        }
+      } catch (err) {
+        showToast('Could not join room: ' + (err.message || 'Check connection.'));
       }
-      const name = ($('playerNameInput').value || 'Guest').slice(0, 24).trim() || 'Guest';
-      const conn = data.connected || { w: false, b: false };
-      if (!conn.w) {
-        myRole = 'w';
-        await fbDb.ref(`rooms/${code}`).update({
-          'connected/w': true,
-          'names/w': name,
-          status: conn.b ? 'playing' : 'waiting',
-          'clocks/lastTick': Date.now()
-        });
-      } else if (!conn.b) {
-        myRole = 'b';
-        await fbDb.ref(`rooms/${code}`).update({
-          'connected/b': true,
-          'names/b': name,
-          status: 'playing',
-          'clocks/lastTick': Date.now()
-        });
-      } else {
-        myRole = 'spectator';
-        showToast(`Joined Room ${code} as Spectator.`);
-      }
-      flipped = myRole === 'b';
+    }
+
+    async function completeSpectatorJoin(code, specName) {
+      myRole = 'spectator';
+      flipped = false;
+      fbSpectatorRef = fbDb.ref(`rooms/${code}/spectators/${mySpectatorId}`);
+      await fbSpectatorRef.set({ name: specName, joinedAt: Date.now() });
+      try { fbSpectatorRef.onDisconnect().remove(); } catch {}
       subscribeToFirebaseRoom(code);
+      showToast(`Watching Room ${code} as ${specName}`);
     }
 
     function syncBoardFromRoom(rState) {
@@ -1133,7 +1168,6 @@
       }
       if (rState.result) s.gameOver = rState.result;
       gameState = s;
-      localClocks = { ...rState.clocks };
       selectedSq = null;
       legalTargets = [];
 
@@ -1170,13 +1204,7 @@
     // =========================================================================
     // 6. RENDERING & INTERACTION
     // =========================================================================
-    function formatClock(ms) {
-      if (!ms || ms <= 0) return '0:00';
-      const totalSec = Math.ceil(ms / 1000);
-      const mins = Math.floor(totalSec / 60);
-      const secs = totalSec % 60;
-      return `${mins}:${secs.toString().padStart(2, '0')}`;
-    }
+
 
     function renderBoard() {
       const boardEl = $('board');
@@ -1289,10 +1317,17 @@
         $('bottomDot').className = `w-2.5 h-2.5 rounded-full shrink-0 ${gameState.turn === botColor ? 'bg-emerald-400' : 'bg-slate-600'}`;
       }
 
-      // Clocks
-      const hasTimed = appMode === 'online' && roomState && roomState.timeControl.baseMs > 0;
-      $('topClock').textContent = hasTimed ? formatClock(localClocks[topColor]) : '--:--';
-      $('bottomClock').textContent = hasTimed ? formatClock(localClocks[botColor]) : '--:--';
+      // Turn Status Pills (Untimed)
+      const isTopTurn = !gameState.gameOver && gameState.turn === topColor;
+      const isBotTurn = !gameState.gameOver && gameState.turn === botColor;
+      $('topTurnPill').textContent = isTopTurn ? 'Turn' : 'Waiting';
+      $('topTurnPill').className = isTopTurn
+        ? 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+        : 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700';
+      $('bottomTurnPill').textContent = isBotTurn ? 'Turn' : 'Waiting';
+      $('bottomTurnPill').className = isBotTurn
+        ? 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+        : 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700';
     }
 
     function renderSidebar() {
@@ -1303,6 +1338,8 @@
       $('botPanel').classList.toggle('flex', appMode === 'bot');
       $('localPanel').classList.toggle('hidden', appMode !== 'local');
       $('localPanel').classList.toggle('flex', appMode === 'local');
+      $('spectatorsCard').classList.toggle('hidden', appMode !== 'online');
+      $('spectatorsCard').classList.toggle('flex', appMode === 'online');
       $('chatCard').classList.toggle('hidden', appMode !== 'online');
       $('chatCard').classList.toggle('flex', appMode === 'online');
 
@@ -1311,9 +1348,27 @@
         $('lobbyForm').classList.toggle('hidden', inRoom);
         $('activeRoomBox').classList.toggle('hidden', !inRoom);
         $('activeRoomBox').classList.toggle('flex', inRoom);
-        const showDraw = inRoom && roomState.drawOffer && roomState.drawOffer !== myRole && roomState.status === 'playing';
+        const showDraw = inRoom && roomState.drawOffer && roomState.drawOffer !== myRole && (myRole === 'w' || myRole === 'b') && roomState.status === 'playing';
         $('drawOfferBanner').classList.toggle('hidden', !showDraw);
         $('drawOfferBanner').classList.toggle('flex', showDraw);
+
+        const specs = (inRoom && Array.isArray(roomState.spectators)) ? roomState.spectators : [];
+        $('spectatorCountBadge').textContent = `${specs.length} watching`;
+        const sl = $('spectatorsList');
+        sl.innerHTML = '';
+        if (specs.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'text-slate-500';
+          empty.textContent = 'No spectators yet';
+          sl.appendChild(empty);
+        } else {
+          for (const sp of specs) {
+            const pill = document.createElement('span');
+            pill.className = 'px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-medium';
+            pill.textContent = sp.name;
+            sl.appendChild(pill);
+          }
+        }
       }
 
       // Move history
@@ -1360,6 +1415,7 @@
       $('undoBtn').disabled = appMode === 'online' || undoStack.length === 0 || Boolean(gameState.gameOver);
       $('offerDrawBtn').disabled = appMode !== 'online' || !roomState || roomState.status !== 'playing' || (myRole !== 'w' && myRole !== 'b');
       $('resignBtn').disabled = Boolean(gameState.gameOver) || (appMode === 'online' && (!roomState || roomState.status !== 'playing' || (myRole !== 'w' && myRole !== 'b')));
+      $('rematchBtn').disabled = appMode === 'online' && roomState && myRole === 'spectator';
     }
 
     function renderAll() {
@@ -1371,7 +1427,9 @@
     function canUserMove() {
       if (gameState.gameOver || botThinking) return false;
       if (appMode === 'online') {
-        if (!roomState || roomState.status !== 'playing') return true;
+        if (!roomState) return true;
+        if (myRole !== 'w' && myRole !== 'b') return false;
+        if (roomState.status !== 'playing') return false;
         return gameState.turn === myRole;
       }
       if (appMode === 'bot') {
@@ -1435,16 +1493,9 @@
       playMoveSound(last.isCapture, last.inCheck, Boolean(gameState.gameOver));
 
       if (appMode === 'online' && fbDb && fbRoomRef && roomState) {
-        const now = Date.now();
-        const nextClocks = { ...localClocks };
-        if (roomState.timeControl.baseMs > 0) {
-          nextClocks[myRole] = Math.max(0, (nextClocks[myRole] || 0) + (roomState.timeControl.incMs || 0));
-          nextClocks.lastTick = now;
-        }
         fbRoomRef.update({
           moves: gameState.moves.map(m => ({ from: m.from, to: m.to, promo: m.promo || null, san: m.san, isCapture: Boolean(m.isCapture), inCheck: Boolean(m.inCheck) })),
           turn: gameState.turn,
-          clocks: nextClocks,
           drawOffer: null,
           status: gameState.gameOver ? 'ended' : 'playing',
           result: gameState.gameOver || null
@@ -1562,7 +1613,6 @@
           createFirebaseRoom();
           return;
         }
-        const [baseMs, incMs] = $('timeControlSelect').value.split(':').map(Number);
         const pref = $('colorPrefSelect').value;
         myRole = pref === 'b' ? 'b' : pref === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : 'w';
         const code = genCode();
@@ -1571,10 +1621,9 @@
           code,
           names: { w: myRole === 'w' ? name : 'Friend (Demo)', b: myRole === 'b' ? name : 'Friend (Demo)' },
           connected: { w: true, b: true },
-          timeControl: { baseMs, incMs },
           moves: [],
           turn: 'w',
-          clocks: { w: baseMs, b: baseMs },
+          spectators: [],
           status: 'playing',
           result: null,
           drawOffer: null
@@ -1612,6 +1661,7 @@
       }
 
       $('leaveRoomBtn').addEventListener('click', () => {
+        if (fbSpectatorRef) { try { fbSpectatorRef.remove(); } catch {} fbSpectatorRef = null; }
         if (fbRoomRef) fbRoomRef.off();
         if (fbChatRef) fbChatRef.off();
         fbRoomRef = null;
@@ -1667,11 +1717,9 @@
         $('gameOverModal').classList.add('hidden');
         $('gameOverModal').classList.remove('flex');
         if (appMode === 'online' && roomState && fbRoomRef) {
-          const baseMs = roomState.timeControl?.baseMs || 0;
           fbRoomRef.update({
             moves: [],
             turn: 'w',
-            clocks: { w: baseMs, b: baseMs, lastTick: Date.now() },
             status: 'playing',
             result: null,
             drawOffer: null
@@ -1695,7 +1743,7 @@
         e.preventDefault();
         const text = $('chatInput').value.trim();
         if (!text || !roomState) return;
-        const sender = $('playerNameInput').value || (myRole === 'w' ? 'White' : 'Black');
+        const sender = (myRole === 'spectator' ? ($('spectatorNameInput').value || $('playerNameInput').value || 'Spectator') : ($('playerNameInput').value || (myRole === 'w' ? 'White' : 'Black')));
         if (fbChatRef) {
           fbChatRef.push({ sender, text, role: myRole || 'w', ts: Date.now() });
         } else {
@@ -1739,13 +1787,25 @@
         }
       });
 
-      // Live local clock ticker
-      clockInterval = setInterval(() => {
-        if (appMode === 'online' && roomState && roomState.status === 'playing' && roomState.timeControl.baseMs > 0 && roomState.moves.length > 0) {
-          localClocks[roomState.turn] = Math.max(0, localClocks[roomState.turn] - 250);
-          renderPlayersAndClocks();
+      // Spectator Name Modal handlers
+      $('spectatorCancelBtn').addEventListener('click', () => {
+        $('spectatorModal').classList.add('hidden');
+        $('spectatorModal').classList.remove('flex');
+        pendingSpectatorCode = null;
+      });
+      $('spectatorJoinBtn').addEventListener('click', () => {
+        const sName = $('spectatorNameInput').value.trim();
+        if (!sName) {
+          showToast('Please enter your name to watch.');
+          $('spectatorNameInput').focus();
+          return;
         }
-      }, 250);
+        const code = pendingSpectatorCode;
+        pendingSpectatorCode = null;
+        $('spectatorModal').classList.add('hidden');
+        $('spectatorModal').classList.remove('flex');
+        if (code && fbDb) completeSpectatorJoin(code, sName.slice(0, 24));
+      });
 
       renderAll();
       initFirebaseIfConfigured();
